@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Empty Chair</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=25">
+</head>
+<body>
+<div id="stage">
+  <video id="vMain" class="vid show" src="video/main.mp4" poster="video/main_poster.jpg" muted playsinline preload="auto"></video>
+</div>
+
+<div id="ui">
+  <div class="topbar">
+    <button id="btnRestart" class="circle" aria-label="Restart">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="pill">
+      <span class="dot"></span>
+      <div><div class="pill-title" id="pillTitle">Vitória · Espírito Santo</div><div class="pill-sub" id="pillSub">Brazil · 2016</div></div>
+    </div>
+  </div>
+
+  <section id="hero" class="hero show">
+    <div class="eyebrow">Vitória · Espírito Santo · Brazil</div>
+    <h1>Every morning, thousands of<br>appointments begin here.</h1>
+    <button id="btnEnter" class="cta">Enter the clinic <span>→</span></button>
+  </section>
+
+  <section id="cap" class="caption">
+    <div class="eyebrow" id="capEyebrow"></div>
+    <p id="capText"></p>
+    <div class="cap-actions" id="capActions">
+      <button id="btnDeck" class="cta">Continue <span>→</span></button>
+      <button id="btnReplay" class="ghost">Watch again ↺</button>
+    </div>
+  </section>
+
+  <div class="scene-label" id="sceneLabel">Scene 1 · The city</div>
+  <div class="hint" id="hint">Press <kbd>→</kbd> or <kbd>Space</kbd> to continue</div>
+</div>
+
+<!-- ================= DECK (after the film) — follows the group notebook ================= -->
+<div id="deck" aria-live="polite">
+  <div class="deck-bg"></div>
+
+  <!-- 1 · Title -->
+  <section class="slide" data-part="Person A · Goal">
+    <div class="eyebrow">Kaggle · Medical Appointment No-Shows · Vitória, Brazil · Apr – Jun 2016</div>
+    <h2 class="big">The Empty Chair<br><span class="soft">Three times the data fooled us</span></h2>
+    <div class="chairs-wrap">
+      <div class="chairs" data-n="10" data-empty="2" data-anim="1"></div>
+      <p class="chairs-cap">Out of every 10 booked chairs, <b class="acc">2 stay empty</b>: 22,311 of 110,514 appointments (20.2%).</p>
+    </div>
+    <p class="q">Every no-show = a slot another patient could have used, and staff time paid for nothing.</p>
+    <p class="key"><span class="key-l">Key point</span><span class="key-t">Goal: predict <b>who</b> will miss, and explain <b>why</b>. Judged by PR-AUC, because no-shows are the rare class.</span></p>
+  </section>
+
+  <!-- 2 · Preparing data -->
+  <section class="slide" data-part="Person A · 1 · Preparing data">
+    <div class="eyebrow"><span class="step-no">1</span> Preparing data</div>
+    <h2>Clean data, one hidden trap:<br>patients come back.</h2>
+    <div class="grid4">
+      <div class="step"><b>0</b><span>missing values,<br>0 duplicate rows</span></div>
+      <div class="step"><b>−13</b><span>impossible rows: 5 booked after the visit, 1 age −1, 7 age &gt; 100</span></div>
+      <div class="step"><b>0/1</b><span>handicap binarized<br>(levels 2–4 = 0.18%)</span></div>
+      <div class="step hl"><b>62,299</b><span>patients made the appointments; 48,228 are repeat visits</span></div>
+    </div>
+    <p class="key"><span class="key-l">Key point</span><span class="key-t">The data is clean, but patients repeat, so we split <b>by patient</b>, never by row.</span></p>
+  </section>
+
+  <!-- 3 · EDA -->
+  <section class="slide" data-part="Person A · 2 · EDA">
+    <div class="eyebrow"><span class="step-no">2</span> Exploratory analysis</div>
+    <h2>The longer the wait,<br>the emptier the chair.</h2>
+    <div class="rows-of-chairs">
+      <div class="roc"><span class="roc-l">Booked <b>same day</b></span><div class="chairs sm" data-n="20" data-empty="1"></div><em>4.6%</em></div>
+      <div class="roc"><span class="roc-l">Booked <b>1–3 days</b> ahead</span><div class="chairs sm" data-n="20" data-empty="5"></div><em>22.9%</em></div>
+      <div class="roc"><span class="roc-l">Booked <b>&gt;30 days</b> ahead</span><div class="chairs sm" data-n="20" data-empty="7"></div><em class="acc">33.0%</em></div>
+    </div>
+    <p class="note">Each row = 20 appointments. Also: teens 26.1% vs seniors 15.2% · scholarship 23.7% vs 19.8% · gender and weekday ≈ no effect.</p>
+    <p class="key"><span class="key-l">Key point</span><span class="key-t"><b>Waiting time</b> is the strongest signal: 4.6% no-shows same day → 33% after a month.</span></p>
+  </section>
+
+  <!-- 4 · Fool #2 confounders -->
+  <section class="slide" data-part="Person A · 2 · Confounder checks">
+    <div class="eyebrow"><span class="tag">Fool #1</span> The SMS paradox</div>
+    <h2>Reminders seemed to make<br>patients <span class="acc">skip more</span>.</h2>
+    <div class="two">
+      <div class="card">
+        <div class="card-h">Raw numbers</div>
+        <div class="vs">
+          <div><b class="acc">27.6%</b><span>no-shows with SMS</span></div>
+          <div><b>16.7%</b><span>without SMS</span></div>
+        </div>
+        <p class="small">But SMS went mostly to <b>long waits</b> (~60% of 4+ day bookings, 0% of same-day), and long waits miss more anyway.</p>
+      </div>
+      <div class="card frag">
+        <div class="card-h">Same waiting time, fair comparison</div>
+        <div class="pairs" data-max="40">
+          <div class="pr"><span>1–3 d</span><div><i class="no" style="--v:23.0"></i><i class="yes" style="--v:21.3"></i></div></div>
+          <div class="pr"><span>4–7 d</span><div><i class="no" style="--v:27.1"></i><i class="yes" style="--v:24.0"></i></div></div>
+          <div class="pr"><span>8–14 d</span><div><i class="no" style="--v:33.8"></i><i class="yes" style="--v:28.1"></i></div></div>
+          <div class="pr"><span>15–30 d</span><div><i class="no" style="--v:36.9"></i><i class="yes" style="--v:29.8"></i></div></div>
+          <div class="pr"><span>&gt;30 d</span><div><i class="no" style="--v:37.5"></i><i class="yes" style="--v:30.2"></i></div></div>
+          <div class="legend"><i class="no"></i>No SMS <i class="yes"></i>SMS</div>
+        </div>
+      </div>
+    </div>
+    <p class="key frag"><span class="key-l">Key point</span><span class="key-t">At the same wait, SMS means <b>fewer</b> no-shows. Compare like with like (same trap: hypertension really means age).</span></p>
+  </section>
+
+  <!-- 5 · Features + split -->
+  <section class="slide" data-part="Person B · 3 · Features &amp; split">
+    <div class="eyebrow"><span class="step-no">3</span> Feature engineering &amp; split</div>
+    <h2>New features without<br>peeking at the future.</h2>
+    <div class="two">
+      <div class="card">
+        <div class="card-h">Features built</div>
+        <ul class="facts-list">
+          <li><b>waiting_days</b>, <b>is_same_day</b></li>
+          <li><b>prev_appointments</b>, <b>prev_no_shows</b>: leak-free, counted only from earlier visits</li>
+          <li><b>appointment_dow</b> (weekday)</li>
+          <li>81 neighbourhoods → 40 (rare ones grouped as “Other”)</li>
+        </ul>
+        <p class="small">One-hot encoded → 110,514 rows × 57 numeric columns.</p>
+      </div>
+      <div class="card">
+        <div class="card-h">Split grouped by patient (StratifiedGroupKFold)</div>
+        <div class="split">
+          <div style="flex:88272"><b>Train 88,272</b><span>20.1% no-show</span></div>
+          <div class="t" style="flex:22242"><b>Test 22,242</b><span>20.5%</span></div>
+        </div>
+        <p class="small">Imbalance 4 : 1 handled inside CV folds only: class weight, undersampling, SMOTE.</p>
+      </div>
+    </div>
+    <p class="key"><span class="key-l">Key point</span><span class="key-t">No patient in both sets, no future data in any feature: the test score is honest.</span></p>
+  </section>
+
+  <!-- 6 · Accuracy trap -->
+  <section class="slide" data-part="Person B · 4 · Build model">
+    <div class="eyebrow"><span class="tag">Fool #2</span> The accuracy trap</div>
+    <h2>A model that does nothing<br>scores <span class="acc">79.5%</span> accuracy.</h2>
+    <div class="two">
+      <div class="lesson">
+        <div class="card-h">Naive baseline: “every chair will be filled”</div>
+        <div class="chairs blind" data-n="10" data-empty="2"></div>
+        <div class="kpis"><div><b>79.5%</b><span>accuracy</span></div><div><b class="acc">0</b><span>of 4,563 no-shows caught</span></div><div><b>0.205</b><span>PR-AUC = the floor</span></div></div>
+      </div>
+      <div class="card frag">
+        <div class="card-h">4 untuned models · test PR-AUC</div>
+        <div class="chart compact" data-max="0.42">
+          <div class="row dim"><span>Naive</span><i style="--v:0.205"></i><em>0.205</em></div>
+          <div class="row"><span>Logistic Reg.</span><i style="--v:0.342"></i><em>0.342</em></div>
+          <div class="row"><span>Decision Tree</span><i style="--v:0.354"></i><em>0.354</em></div>
+          <div class="row"><span>Random Forest</span><i style="--v:0.369"></i><em>0.369</em></div>
+          <div class="row hi"><span>Gradient Boost.</span><i style="--v:0.372"></i><em>0.372</em></div>
+        </div>
+        </div>
+    </div>
+    <p class="key frag"><span class="key-l">Key point</span><span class="key-t">Accuracy lies when the event is rare. We rank models by <b>PR-AUC</b>: all 4 beat the 0.205 floor.</span></p>
+  </section>
+
+  <!-- 7 · Tuning + ceiling -->
+  <section class="slide" data-part="Person B · 4–5 · Tuning &amp; experiments">
+    <div class="eyebrow"><span class="tag">Fool #3</span> The data ceiling</div>
+    <h2>We kept polishing.<br>The score barely moved.</h2>
+    <div class="two">
+      <div class="card">
+        <div class="card-h">4 models × 3 imbalance methods · 5-fold CV PR-AUC</div>
+        <table class="tbl">
+          <tr class="hi"><td>1</td><td>Gradient Boosting</td><td>Class weight</td><td>0.374</td></tr>
+          <tr><td>2</td><td>Random Forest</td><td>Class weight</td><td>0.371</td></tr>
+          <tr><td>3</td><td>Gradient Boosting</td><td>Undersampling</td><td>0.365</td></tr>
+          <tr><td>5</td><td>Random Forest</td><td>SMOTE</td><td>0.358</td></tr>
+        </table>
+        <p class="small">RandomizedSearchCV: best GB = 150 trees, depth 5, lr 0.1. Class weight wins; SMOTE ~3× slower.</p>
+      </div>
+      <div class="card frag">
+        <div class="card-h">Every extra effort, in PR-AUC</div>
+        <div class="gains">
+          <div><span>Hyperparameter tuning</span><b>+0.008</b></div>
+          <div><span>4 new booking features</span><b>+0.004</b></div>
+          <div><span>K-Means segments (k = 4)</span><b>−0.001</b></div>
+          <div class="noise"><span>Fold-to-fold noise</span><b>±0.007</b></div>
+        </div>
+        </div>
+    </div>
+    <p class="key frag"><span class="key-l">Key point</span><span class="key-t">PR-AUC stops at <b>0.37–0.38</b>. The limit is the data, not the algorithm.</span></p>
+  </section>
+
+  <!-- 8 · Evaluation -->
+  <section class="slide" data-part="Person C · 6 · Evaluation">
+    <div class="eyebrow"><span class="step-no">6</span> Evaluation on 22,242 unseen appointments</div>
+    <h2>The model spots<br><span class="acc">4 of every 5</span> empty chairs.</h2>
+    <div class="two">
+      <div class="card">
+        <div class="card-h">Of 5 future no-shows…</div>
+        <div class="chairs caught" data-n="5" data-empty="5" data-caught="4"></div>
+        <p class="small">Recall 81%: 3,709 of 4,563 caught, 854 missed.</p>
+        <div class="cm mini">
+          <span></span><span>Pred. attend</span><span>Pred. no-show</span>
+          <span>Attended</span><div class="ok"><b>9,602</b></div><div class="warn"><b>8,077</b></div>
+          <span>No-show</span><div class="bad"><b>854</b></div><div class="good"><b>3,709</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kpis three">
+          <div><b class="acc">0.380</b><span>PR-AUC, almost double the 0.205 floor; CV 0.374, so no overfitting</span></div>
+          <div><b>1 in 3</b><span>flags is a real no-show, vs 1 in 5 by chance (1.5× lift)</span></div>
+          <div><b>0.737</b><span>ROC-AUC</span></div>
+        </div>
+        <p class="small">Top drivers: age, same-day booking (odds ×0.36), waiting days, past no-shows (odds ×1.26).</p>
+      </div>
+    </div>
+    <p class="key"><span class="key-l">Key point</span><span class="key-t">Good at <b>ranking</b> risk, not at yes/no: use it to choose who to call first.</span></p>
+  </section>
+
+  <!-- 9 · Conclusion -->
+  <section class="slide close" data-part="Person C · Conclusion">
+    <div class="eyebrow">Conclusion · Waiting room, 8:05 AM</div>
+    <h2 class="big">Maria might come next time,<br><span class="soft">if someone calls her first.</span></h2>
+    <div class="recs mini">
+      <div><b>1</b><p><strong>Rank, don’t judge.</strong> Remind the riskiest first; set the cut-off to the calls a clinic can make.</p></div>
+      <div><b>2</b><p><strong>Shorten the wait.</strong> Same day 4.6% vs 33% beyond a month.</p></div>
+      <div><b>3</b><p><strong>Keep the SMS</strong>, aimed at long waits and past no-shows.</p></div>
+      <div><b>4</b><p><strong>Collect new data:</strong> visit reason, distance, reminder replies.</p></div>
+    </div>
+    <p class="note limits">Limits: one city, three months, observational data. Associations, not causes.</p>
+  </section>
+
+  <!-- 10 · Thank you -->
+  <section class="slide thanks" data-part="Thank you">
+    <div class="chairs fillup" data-n="10" data-empty="10"></div>
+    <h2 class="big">Thank you for <span class="acc">showing up.</span></h2>
+    <p class="q">No-shows in this room today: <b class="count" data-from="20.2">20.2%</b></p>
+    <div class="led" role="img" aria-label="Now serving: your questions">
+      <span class="led-k">NOW SERVING</span>
+      <span class="led-v">YOUR QUESTIONS</span>
+    </div>
+  </section>
+
+  <div class="deck-foot">
+    <span id="deckPart"></span>
+    <div class="dots" id="deckDots"></div>
+    <span id="deckNum"></span>
+  </div>
+</div>
+
+<div id="fade"></div>
+<script src="slide.js?v=27"></script>
+</body>
+</html>
