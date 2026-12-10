@@ -200,7 +200,14 @@ addEventListener('keydown', (e) => {
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); skip(); }
   if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); back(); }
   if (e.key === 'r' || e.key === 'R') { D.classList.remove('on'); cur = -1; intro(); }
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
 });
+function toggleFull() {
+  const el = document.documentElement;
+  const on = document.fullscreenElement || document.webkitFullscreenElement;
+  if (on) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+}
 window.__slide = { get phase() { return phase; }, get cur() { return cur; }, enter, intro, deck, v };
 intro();
 // rehearsal shortcut: index.html#s3 opens slide 3 directly
